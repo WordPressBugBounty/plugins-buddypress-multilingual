@@ -14,9 +14,23 @@ class Albums implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 	public function add_hooks() {
 		add_action( 'bp_media_album_before_save', [ $this, 'beforeSave' ], 1 );
 		add_action( 'bp_media_album_after_save', [ $this, 'afterSave' ], 1 );
+		add_action( 'bp_media_album_after_delete', [ $this, 'unregisterAlbumTitles' ] );
+		add_action( 'bp_video_album_after_delete', [ $this, 'unregisterAlbumTitles' ] );
 
 		add_filter( 'bp_get_album_title', [ $this, 'translateAlbumTitle' ], 1, 2 );
 		add_filter( 'bp_media_album_prefetch_object_data', [ $this, 'translateAlbumsData' ] );
+	}
+
+	public function unregisterAlbumTitles( $albums ) {
+		if ( ! function_exists( 'icl_unregister_string' ) ) {
+			return;
+		}
+
+		foreach ( (array) $albums as $row ) {
+			if ( isset( $row->id ) ) {
+				icl_unregister_string( self::TEXTDOMAIN, self::getName( $row->id, 'title' ) );
+			}
+		}
 	}
 
 	public static function getName( $albumId, $field ) {

@@ -1,15 +1,20 @@
 <?php
 
 use WPML\FP\Obj;
+use WPML\LanguageSwitcher\PreservedArguments;
 
 class BPML_Filters implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
+	const SWITCHER_COMPONENT_PAGES = [ 'activity', 'members', 'groups', 'forums', 'register', 'activate' ];
+
 	private $ls_languages;
 
 	public function add_hooks() {
 		add_filter( 'bp_core_ajax_url', [ $this, 'core_ajax_url_filter' ] );
 		add_filter( 'icl_ls_languages', [ $this, 'icl_ls_languages_filter' ], 99 );
 		add_filter( 'bp_core_get_directory_page_ids', [ $this, 'filter_page_ids' ], 0 );
-		add_filter( 'bp_core_get_root_domain', [ $this, 'core_get_root_domain_filter' ], 0 );
+		if ( ! function_exists( 'bp_rewrites_get_root_url' ) || function_exists( 'bp_classic' ) ) {
+			add_filter( 'bp_core_get_root_domain', [ $this, 'core_get_root_domain_filter' ], 0 );
+		}
 		add_action( 'bp_ready', [ $this, 'remove_wpml_post_availability_hook' ] );
 
 		add_action(
@@ -41,7 +46,6 @@ class BPML_Filters implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 		if ( apply_filters( 'wpml_is_translated_post_type', null, 'reply' ) ) {
 			add_filter( 'bbp_get_reply_to', [ $this, 'convert_post_id' ], 10, 2 );
 			add_filter( 'bbp_get_reply_id', [ $this, 'convert_post_id' ], 10, 2 );
-			add_filter( 'bbp_get_reply_to_id', [ $this, 'convert_post_id' ], 10, 2 );
 		}
 	}
 
@@ -88,20 +92,11 @@ class BPML_Filters implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 					$recreateLanguages = true;
 				}
 
-				if ( (int) Obj::path( ['activity', 'id'], $bpPages ) === $page->ID ) {
-					$bpComponentPage = (int) $bpPages->activity->id;
-				}
-
-				if ( (int) Obj::path( ['members', 'id'], $bpPages ) === $page->ID ) {
-					$bpComponentPage = (int) $bpPages->members->id;
-				}
-
-				if ( (int) Obj::path( ['groups', 'id'], $bpPages ) === $page->ID ) {
-					$bpComponentPage = (int) $bpPages->groups->id;
-				}
-
-				if ( (int) Obj::path( ['forums', 'id'], $bpPages ) === $page->ID ) {
-					$bpComponentPage = (int) $bpPages->forums->id;
+				foreach ( self::SWITCHER_COMPONENT_PAGES as $component ) {
+					if ( (int) Obj::path( [ $component, 'id' ], $bpPages ) === $page->ID ) {
+						$bpComponentPage = $page->ID;
+						break;
+					}
 				}
 
 				if ( $bpComponentPage ) {
@@ -144,20 +139,23 @@ class BPML_Filters implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 					if ( $parameters_to_copy ) {
 						foreach ( $_GET as $k => $v ) {
 							if ( in_array( $k, $parameters_to_copy, true ) ) {
-								$add_get_parameters[ $k ] = $v;
+								$add_get_parameters[ $k ] = wp_unslash( $v );
 							}
 						}
+
+						$add_get_parameters = self::encode_preserved_arguments( $add_get_parameters );
 					}
 
 					foreach ( $languages as $code => &$language ) {
 						$translated_page_id = apply_filters( 'wpml_object_id', $page->ID, 'page', false, $code );
 						if ( $translated_page_id ) {
-							$page_permalink  = untrailingslashit( $this->get_permalink_in_language( $translated_page_id, $code ) );
+							$page_permalink  = $this->get_page_url_in_language( $translated_page_id, $code, $append );
 							$language['url'] = user_trailingslashit( "{$page_permalink}/{$append}" );
 						} else if ( $bpComponentPage ) {
-							$page_permalink  = $this->get_permalink_in_language( $bpComponentPage, $defaultLanguage );
-							$page_permalink  = untrailingslashit( $sitepress->convert_url( $page_permalink, $code ) );
-							$language['url'] = user_trailingslashit( "{$page_permalink}/{$append}" );
+							$defaultLanguagePageId = (int) apply_filters( 'wpml_object_id', $bpComponentPage, 'page', true, $defaultLanguage );
+							$page_permalink        = $this->get_page_url_in_language( $defaultLanguagePageId, $defaultLanguage, $append );
+							$page_permalink        = untrailingslashit( $sitepress->convert_url( $page_permalink, $code ) );
+							$language['url']       = user_trailingslashit( "{$page_permalink}/{$append}" );
 						}
 
 						if ( $add_get_parameters ) {
@@ -172,14 +170,38 @@ class BPML_Filters implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 		return $languages;
 	}
 
-	private function get_permalink_in_language( $page_id, $language ) {
+	private static function encode_preserved_arguments( array $args, $encoder = PreservedArguments::class ) {
+		if ( class_exists( $encoder ) && is_callable( [ $encoder, 'encode' ] ) ) {
+			return call_user_func( [ $encoder, 'encode' ], $args );
+		}
+
+		$encoded = [];
+		foreach ( $args as $key => $value ) {
+			$encoded[ rawurlencode( (string) $key ) ] = is_array( $value )
+				? self::encode_preserved_arguments( $value, $encoder )
+				: rawurlencode( (string) $value );
+		}
+
+		return $encoded;
+	}
+
+	private function get_page_url_in_language( int $pageId, string $language, string $uriAfterPage ): string {
 		do_action( 'wpml_switch_language', $language );
 
 		try {
-			return get_permalink( $page_id );
+			$pageUrl = untrailingslashit( get_permalink( $pageId ) );
+			if ( '' !== $uriAfterPage && $this->is_front_page( $pageId ) ) {
+				$pageUrl .= '/' . get_page_uri( $pageId );
+			}
+
+			return $pageUrl;
 		} finally {
 			do_action( 'wpml_switch_language', null );
 		}
+	}
+
+	private function is_front_page( int $pageId ): bool {
+		return 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front', 0 ) === $pageId;
 	}
 
 	public function remove_wpml_post_availability_hook() {

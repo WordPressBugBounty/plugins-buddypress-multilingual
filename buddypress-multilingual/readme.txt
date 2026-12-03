@@ -4,7 +4,7 @@ Donate link: https://wpml.org/documentation/wpml-core-and-add-on-plugins/buddypr
 Tags: i18n, multilingual, WPML, BuddyPress, BuddyBoss
 Requires at least: 4.7
 Tested up to: 7.1
-Stable tag: 5.0.0
+Stable tag: 5.4.0
 Requires PHP: 7.4
 License: GPLv2
 
@@ -18,7 +18,7 @@ Guest blogs can choose their language and create multilingual contents. Addition
 
 Requirements:
 
-* WPML 4.5.x or higher. You must enable 'languages per directories' or 'languages per domain'.
+* WPML 5.2.0 or higher. You must enable 'languages per directories' or 'languages per domain'.
 
 = Features =
 
@@ -30,7 +30,7 @@ Requirements:
 
 = Need Support? =
 
-Please submit support requests to **[WPML forum](http://wpml.org/forums/forum/english-support/)**. Remember to report:
+Please submit support requests to **[WPML forum](https://app.wpml.org/support)**. Remember to report:
 
 * The versions of BuddyPress/BuddyBoss, WPML and WordPress that you're using.
 * A URL to your site, where we can see the problem happening.

@@ -2,7 +2,7 @@
 
 namespace WPML\BuddyPress;
 
-class Upgrade implements \IWPML_Backend_Action {
+class Upgrade implements \IWPML_Backend_Action, \IWPML_DIC_Action {
 
 	const VERSION_KEY = 'bpml_version';
 
@@ -10,6 +10,15 @@ class Upgrade implements \IWPML_Backend_Action {
 		'1.6.2' => 'register_group_strings',
 		'1.9.4' => 'cleanGroupStringTranslations',
 	];
+
+	private $wpdb;
+
+	private $groups;
+
+	public function __construct( \wpdb $wpdb, Groups $groups ) {
+		$this->wpdb   = $wpdb;
+		$this->groups = $groups;
+	}
 
 	public function add_hooks() {
 		add_action( 'init', [ $this, 'run' ] );
@@ -28,11 +37,15 @@ class Upgrade implements \IWPML_Backend_Action {
 	}
 
 	public function register_group_strings() {
-		if ( bp_is_active( 'groups' ) ) {
-			$groups = \groups_get_groups( [ 'per_page' => -1 ] );
-			foreach ( $groups['groups'] as $group ) {
-				do_action_ref_array( 'groups_group_after_save', [ $group ] );
-			}
+		if ( ! bp_is_active( 'groups' ) ) {
+			return;
+		}
+
+		$table  = buddypress()->groups->table_name;
+		$groups = $this->wpdb->get_results( "SELECT id, name, description FROM {$table}", ARRAY_A );
+
+		foreach ( (array) $groups as $group ) {
+			$this->groups->registerStrings( $group );
 		}
 	}
 

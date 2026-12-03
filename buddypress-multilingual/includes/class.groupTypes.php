@@ -58,6 +58,8 @@ class GroupTypes implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 			'title'     => $post->post_title,
 			'edit_link' => get_edit_post_link( $postID ),
 			'view_link' => '',
+			'post_id'   => $postID,
+			'owner'     => [ 'type' => 'post', 'id' => $postID ],
 		];
 
 		do_action( 'wpml_start_string_package_registration', $package );
@@ -158,7 +160,7 @@ class GroupTypes implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 		}
 
 		$term = get_term_by( 'slug', $groupType, self::GROUP_TYPE_TAXONOMY );
-		return $term ? $term->term_id : 0;
+		return $term && ! is_wp_error( $term ) ? $term->term_id : 0;
 	}
 
 	protected function buddyBossFunctionsExists() {
@@ -220,7 +222,7 @@ class GroupTypes implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 		}
 
 		$term = get_term( $termID );
-		if ( ! $term || self::GROUP_TYPE_TAXONOMY !== $term->taxonomy ) {
+		if ( ! $term || $term instanceof \WP_Error || self::GROUP_TYPE_TAXONOMY !== $term->taxonomy ) {
 			return;
 		}
 
@@ -230,6 +232,7 @@ class GroupTypes implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 			'title'     => $term->name,
 			'edit_link' => get_edit_term_link( $termID, self::GROUP_TYPE_TAXONOMY ),
 			'view_link' => '',
+			'owner'     => [ 'type' => 'term', 'id' => $term->term_taxonomy_id ],
 		];
 
 		do_action( 'wpml_start_string_package_registration', $package );

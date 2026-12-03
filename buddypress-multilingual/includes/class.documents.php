@@ -14,11 +14,26 @@ class Documents implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 	public function add_hooks() {
 		add_action( 'bp_document_folder_before_save', [ $this, 'beforeSave' ], 1 );
 		add_action( 'bp_document_folder_after_save', [ $this, 'afterSave' ], 1 );
+		add_action( 'bp_document_folder_after_delete', [ $this, 'unregisterFolderTitles' ] );
 		add_filter( 'bp_get_folder_title', [ $this, 'translateFolderTitle' ], 1, 2 );
 		add_filter( 'bp_get_folder_folder_title', [ $this, 'translateFolderTitle' ], 1, 2 );
 		add_filter( 'bp_populate_folder_title', [ $this, 'translateFolderTitle' ], 1, 2 );
 		add_filter( 'bp_document_folder_breadcrumb_element', [ $this, 'translateFolderBreadcrumb' ], 1 );
+		add_filter( 'bb_document_folder_breadcrumb_element', [ $this, 'translateFolderBreadcrumb' ], 1 );
+		add_filter( 'bb_document_folder_tree_item_title', [ $this, 'translateFolderTitle' ], 1, 2 );
 		add_filter( 'bp_document_folder_prefetch_object_data', [ $this, 'translateFoldersData' ] );
+	}
+
+	public function unregisterFolderTitles( $folders ) {
+		if ( ! function_exists( 'icl_unregister_string' ) ) {
+			return;
+		}
+
+		foreach ( (array) $folders as $row ) {
+			if ( isset( $row->id ) ) {
+				icl_unregister_string( self::TEXTDOMAIN, self::getName( $row->id, 'title' ) );
+			}
+		}
 	}
 
 	public static function getName( $folderId, $field ) {

@@ -15,10 +15,10 @@
     <custom-field action="copy">_bbp_last_active_time</custom-field>
     <custom-field action="copy">_bbp_activity_id</custom-field>
     <custom-field action="copy">_bbp_author_ip</custom-field>
-    <custom-field action="copy">_bbp_reply_count</custom-field>
-    <custom-field action="copy">_bbp_reply_count_hidden</custom-field>
+    <custom-field action="ignore">_bbp_reply_count</custom-field>
+    <custom-field action="ignore">_bbp_reply_count_hidden</custom-field>
     <custom-field action="copy">_bbp_topic_id</custom-field>
-    <custom-field action="copy">_bbp_voice_count</custom-field>
+    <custom-field action="ignore">_bbp_voice_count</custom-field>
     <custom-field action="copy">_bbp_reply_to</custom-field>
   </custom-fields>
 </wpml-config>

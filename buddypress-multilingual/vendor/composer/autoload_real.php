@@ -1,7 +1,7 @@
 <?php
 
 
-class ComposerAutoloaderInitd6ec6fbd1db411663172a813bebee6eb
+class ComposerAutoloaderInitda91191bc4758cd4a9cc4f6114e53bb5
 {
     private static $loader;
 
@@ -20,15 +20,15 @@ class ComposerAutoloaderInitd6ec6fbd1db411663172a813bebee6eb
 
         require __DIR__ . '/platform_check.php';
 
-        spl_autoload_register(array('ComposerAutoloaderInitd6ec6fbd1db411663172a813bebee6eb', 'loadClassLoader'), true, true);
+        spl_autoload_register(array('ComposerAutoloaderInitda91191bc4758cd4a9cc4f6114e53bb5', 'loadClassLoader'), true, true);
         self::$loader = $loader = new \Composer\Autoload\ClassLoader(\dirname(\dirname(__FILE__)));
-        spl_autoload_unregister(array('ComposerAutoloaderInitd6ec6fbd1db411663172a813bebee6eb', 'loadClassLoader'));
+        spl_autoload_unregister(array('ComposerAutoloaderInitda91191bc4758cd4a9cc4f6114e53bb5', 'loadClassLoader'));
 
         $useStaticLoader = PHP_VERSION_ID >= 50600 && !defined('HHVM_VERSION') && (!function_exists('zend_loader_file_encoded') || !zend_loader_file_encoded());
         if ($useStaticLoader) {
             require __DIR__ . '/autoload_static.php';
 
-            call_user_func(\Composer\Autoload\ComposerStaticInitd6ec6fbd1db411663172a813bebee6eb::getInitializer($loader));
+            call_user_func(\Composer\Autoload\ComposerStaticInitda91191bc4758cd4a9cc4f6114e53bb5::getInitializer($loader));
         } else {
             $map = require __DIR__ . '/autoload_namespaces.php';
             foreach ($map as $namespace => $path) {

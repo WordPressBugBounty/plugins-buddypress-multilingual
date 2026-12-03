@@ -2,16 +2,16 @@
 # This file is distributed under the same license as the WPML Multilingual for BuddyPress and BuddyBoss plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPML Multilingual for BuddyPress and BuddyBoss 5.0.0\n"
+"Project-Id-Version: WPML Multilingual for BuddyPress and BuddyBoss 5.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/buddypress-multilingual\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: PTC (Private Translation Cloud)\n"
+"Language-Team: Vietnamese\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-15T17:42:46+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-11-03 16:36+0000\n"
+"PO-Revision-Date: 2026-11-03 16:36+0000\n"
+"X-Generator: PTC (Private Translation Cloud)\n"
 "X-Domain: bpml\n"
 "Language: vi\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -41,18 +41,53 @@ msgstr "OnTheGoSystems"
 msgid "http://www.onthegosystems.com"
 msgstr "http://www.onthegosystems.com"
 
+#. translators: Button in a warning notice in the WordPress admin. It activates the BP Classic plugin, a plugin name that stays in English.
+#: includes/class.directoryPostTypeNotice.php:62
+msgid "Activate BP Classic"
+msgstr "Kích hoạt BP Classic"
+
+#. translators: Last sentence of a warning notice in the WordPress admin, shown when the BP Classic plugin is installed but not active. "BP Classic" is a plugin name and stays in English.
+#: includes/class.directoryPostTypeNotice.php:64
+msgid "To fix this, activate the BP Classic plugin."
+msgstr "Để khắc phục điều này, hãy kích hoạt plugin BP Classic."
+
+#. translators: Button in a warning notice in the WordPress admin. It installs the BP Classic plugin, a plugin name that stays in English.
+#: includes/class.directoryPostTypeNotice.php:68
+msgid "Install BP Classic"
+msgstr "Cài đặt BP Classic"
+
+#. translators: Last sentence of a warning notice in the WordPress admin, shown when the BP Classic plugin is not installed. "BP Classic" is a plugin name and stays in English.
+#: includes/class.directoryPostTypeNotice.php:70
+msgid "To fix this, install and activate the BP Classic plugin."
+msgstr "Để khắc phục điều này, hãy cài đặt và kích hoạt plugin BP Classic."
+
+#. translators: Title of a warning notice in the WordPress admin. "WPML Multilingual for BuddyPress and BuddyBoss" and "BP Classic" are plugin names and stay in English.
+#: includes/class.directoryPostTypeNotice.php:81
+msgid "WPML Multilingual for BuddyPress and BuddyBoss needs the BP Classic plugin"
+msgstr "WPML Multilingual for BuddyPress and BuddyBoss cần plugin BP Classic"
+
+#. translators: Warning notice in the WordPress admin, shown when BuddyPress 12 or later runs without the BP Classic plugin. "hreflang" is an HTML attribute name and stays in English.
+#: includes/class.directoryPostTypeNotice.php:83
+msgid "On member pages and group pages, the language switcher links to the home page of each language. These pages also have no hreflang links."
+msgstr "Trên các trang thành viên và trang nhóm, bộ chuyển đổi ngôn ngữ sẽ liên kết đến trang chủ của từng ngôn ngữ. Các trang này cũng không có liên kết hreflang."
+
+#. translators: Link in a warning notice in the WordPress admin. It hides the notice for the current user.
+#: includes/class.directoryPostTypeNotice.php:89
+msgid "Dismiss"
+msgstr "Bỏ qua"
+
 #. translators: Warning notice in the WordPress admin. "WPML Multilingual for BuddyPress and BuddyBoss" is the name of this plugin and stays in English; "profile fields" are the BuddyPress member profile fields.
-#: includes/class.xprofile.php:722
+#: includes/class.xprofile.php:1075
 msgid "WPML Multilingual for BuddyPress and BuddyBoss: some profile fields are not registered for translation"
 msgstr "WPML Multilingual cho BuddyPress và BuddyBoss: một số trường hồ sơ chưa được đăng ký để dịch"
 
 #. translators: Button inside the "some profile fields are not registered for translation" notice; it registers those fields for translation. Verb, imperative.
-#: includes/class.xprofile.php:727
+#: includes/class.xprofile.php:1080
 msgid "Register fields"
 msgstr "Đăng ký các trường"
 
 #. translators: Confirmation shown in the WordPress admin after the "Register fields" button has run. A statement about what happened, not an instruction.
-#: includes/class.xprofile.php:736
+#: includes/class.xprofile.php:1089
 msgid "Fields registered"
 msgstr "Đã đăng ký các trường"
 
@@ -66,3 +101,9 @@ msgstr "Để sử dụng WPML Multilingual cho BuddyPress và BuddyBoss, hãy k
 #: includes/functions.php:91
 msgid "For WPML Multilingual for BuddyPress and BuddyBoss to work you must set \"Different languages in directories\" in WPML > Languages > Language URL Format"
 msgstr "Để WPML Multilingual cho BuddyPress và BuddyBoss hoạt động, bạn phải thiết lập “Ngôn ngữ khác nhau trong các thư mục” trong WPML > Ngôn ngữ > Định dạng URL ngôn ngữ"
+
+#. translators: %s: the plugin's name.
+#: sitepress-bp.php:28
+#, php-format
+msgid "%s is incomplete: some of its files are missing, probably after an interrupted update. Please reinstall the plugin."
+msgstr "%s chưa hoàn chỉnh: một số tệp của plugin này bị thiếu, có thể do quá trình cập nhật bị gián đoạn. Vui lòng cài đặt lại plugin."

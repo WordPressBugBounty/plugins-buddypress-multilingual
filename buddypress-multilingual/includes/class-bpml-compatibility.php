@@ -17,7 +17,12 @@ class BPML_Compatibility implements \IWPML_Backend_Action, \IWPML_Frontend_Actio
 		}
 	}
 
-	public function buddydrive_redirection_page_filter( $page_id, $bp_current_component, $bp_current_action, $bp_pages ) {
+	public function buddydrive_redirection_page_filter( $page_id, $bp_current_component, $bp_current_action = '', $bp_pages = null ) {
+		if ( is_object( $bp_current_action ) ) {
+			$bp_pages          = $bp_current_action;
+			$bp_current_action = bp_current_action();
+		}
+
 		if (
 			'buddydrive' === $bp_current_component
 			&& in_array( $bp_current_action, [ 'files', 'friends', 'members' ], true )

@@ -13,7 +13,9 @@ class Groups implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 	const FRONTEND_EDIT_NONCE = 'groups_edit_group_details';
 
 	public function add_hooks() {
+		add_action( 'groups_group_before_save', [ $this, 'restoreOriginalFields' ] );
 		add_action( 'groups_group_after_save', [ $this, 'registerStrings' ] );
+		add_action( 'groups_delete_group', [ $this, 'unregisterStrings' ] );
 
 		foreach ( self::FIELDS as $field ) {
 			add_filter( 'bp_get_group_' . $field, $this->translate( $field ), 10, 2 );
@@ -37,14 +39,25 @@ class Groups implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 		}
 
 		foreach ( self::FIELDS as $field ) {
+			$name = self::getName( $get( 'id' ), $field );
 			do_action(
 				'wpml_register_single_string',
 				self::TEXTDOMAIN,
-				self::getName( $get( 'id' ), $field ),
+				$name,
 				Sanitizer::groupField( $field, wp_unslash( $get( $field ) ) ),
 				true,
-				$currentLanguage
+				$currentLanguage ?: StringSourceLanguage::get( self::TEXTDOMAIN, $name )
 			);
+		}
+	}
+
+	public function unregisterStrings( $groupId ) {
+		if ( ! function_exists( 'icl_unregister_string' ) ) {
+			return;
+		}
+
+		foreach ( self::FIELDS as $field ) {
+			icl_unregister_string( self::TEXTDOMAIN, self::getName( $groupId, $field ) );
 		}
 	}
 
@@ -71,6 +84,33 @@ class Groups implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 			$group->$field  = $getTranslation( $group->$field, $group );
 		}
 		return $group;
+	}
+
+	public function restoreOriginalFields( $group ) {
+		$groupId = (int) Obj::prop( 'id', $group );
+		if ( ! $groupId ) {
+			return;
+		}
+
+		$originalGroup = $this->getOriginalGroup( $groupId );
+
+		foreach ( self::FIELDS as $field ) {
+			$original = Obj::prop( $field, $originalGroup );
+			if ( ! is_string( $original ) || ! is_string( $group->$field ) ) {
+				continue;
+			}
+
+			$getTranslation = $this->translate( $field );
+			$translation    = $getTranslation( $original, $originalGroup );
+			if ( $translation === $original ) {
+				continue;
+			}
+
+			$savedTranslation = apply_filters( 'groups_group_' . $field . '_before_save', $translation, $groupId );
+			if ( in_array( $group->$field, [ $translation, $savedTranslation ], true ) ) {
+				$group->$field = $original;
+			}
+		}
 	}
 
 	public function translateGroups( $groups ) {
@@ -122,9 +162,7 @@ class Groups implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 		$defaultLanguage = apply_filters( 'wpml_default_language', null );
 		$currentLanguage = apply_filters( 'wpml_current_language', null );
 
-		remove_filter( 'groups_get_group', [ $this, 'translateStrings' ] );
-		$originalGroup = groups_get_group( $groupId );
-		add_filter( 'groups_get_group', [ $this, 'translateStrings' ] );
+		$originalGroup = $this->getOriginalGroup( $groupId );
 
 		foreach ( self::FIELDS as $field ) {
 			if ( ! is_string( Obj::prop( $field, $args ) ) ) {
@@ -159,6 +197,14 @@ class Groups implements \IWPML_Backend_Action, \IWPML_Frontend_Action {
 		do_action( 'wpml_switch_language', $currentLanguage );
 
 		return $args;
+	}
+
+	private function getOriginalGroup( $groupId ) {
+		remove_filter( 'groups_get_group', [ $this, 'translateStrings' ] );
+		$group = groups_get_group( $groupId );
+		add_filter( 'groups_get_group', [ $this, 'translateStrings' ] );
+
+		return $group;
 	}
 
 	private function hasFrontendEditNonce() {
